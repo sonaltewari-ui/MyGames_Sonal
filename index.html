@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Daily Arcade</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --bg-color: #121213;
+            --card-bg: #1e1e1f;
+            --text-main: #ffffff;
+            --text-sub: #818384;
+            --accent-wordle: #538d4e;
+            --accent-2048: #edc22e;
+            --accent-zip: #0a66c2;
+            --shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            padding: 15px 25px;
+            background: var(--card-bg);
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; text-transform: uppercase; }
+        .status { font-size: 0.9rem; color: var(--text-sub); }
+
+        /* Main Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr; /* Sidebar + Game Stage */
+            height: 100%;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            background-color: #181818;
+            padding: 20px;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: var(--card-bg);
+            color: var(--text-sub);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover { background: #2b2b2c; color: white; transform: translateX(5px); }
+        .nav-btn.active { border-left: 4px solid; color: white; background: #2b2b2c; }
+
+        .nav-btn.wordle.active { border-color: var(--accent-wordle); }
+        .nav-btn.g2048.active { border-color: var(--accent-2048); }
+        .nav-btn.zip.active { border-color: var(--accent-zip); }
+
+        .icon { font-size: 1.2rem; }
+
+        /* Game Stage (Iframe Container) */
+        .stage {
+            position: relative;
+            background: #000;
+            width: 100%;
+            height: 100%;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none; /* Hidden by default */
+        }
+
+        iframe.active { display: block; }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+            .sidebar { flex-direction: row; padding: 10px; overflow-x: auto; border-right: none; border-bottom: 1px solid #333; }
+            .nav-btn { flex: 1; justify-content: center; padding: 10px; white-space: nowrap; }
+            .btn-text { display: none; } /* Hide text on small screens */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Daily Arcade</h1>
+        <div class="status" id="date-display">Loading date...</div>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar Controls -->
+        <nav class="sidebar">
+            <button class="nav-btn wordle active" onclick="loadGame('wordle', this)">
+                <span class="icon">🟩</span>
+                <span class="btn-text">Wordle</span>
+            </button>
+            
+            <button class="nav-btn g2048" onclick="loadGame('2048', this)">
+                <span class="icon">🔢</span>
+                <span class="btn-text">2048</span>
+            </button>
+            
+            <button class="nav-btn zip" onclick="loadGame('zip', this)">
+                <span class="icon">🔗</span>
+                <span class="btn-text">Zip / Path</span>
+            </button>
+        </nav>
+
+        <!-- Game Embed Area -->
+        <main class="stage">
+            <!-- Game 1: Wordle (React Clone) -->
+            <iframe id="game-wordle" class="active" 
+                src="https://cwackerfuss.github.io/react-wordle/" 
+                title="Wordle">
+            </iframe>
+
+            <!-- Game 2: 2048 (GitHub Version) -->
+            <iframe id="game-2048" 
+                src="https://mgarciaisaia.github.io/2048/" 
+                title="2048">
+            </iframe>
+
+            <!-- Game 3: Zip / Numbrix (Path Puzzle) -->
+            <!-- Using a Numbrix clone as direct LinkedIn embedding is blocked -->
+            <iframe id="game-zip" 
+                src="https://dmackinnon1.github.io/kixote/numbrix.html" 
+                title="Numbrix Path Game">
+            </iframe>
+        </main>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        // 1. Set Date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('date-display').textContent = new Date().toLocaleDateString('en-US', options);
+
+        // 2. Game Switcher Function
+        function loadGame(gameId, btnElement) {
+            // Hide all iframes
+            document.querySelectorAll('iframe').forEach(frame => {
+                frame.classList.remove('active');
+            });
+
+            // Deactivate all buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Activate selected game and button
+            document.getElementById('game-' + gameId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+    </script>
+</body>
+</html>
